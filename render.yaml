@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: chat-backend
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: CLIENT_ORIGIN
+        sync: false          # set to your deployed frontend URL(s), comma-separated
+      - key: MONGO_URI
+        sync: false          # paste your Atlas SRV connection string
+      - key: JWT_SECRET
+        generateValue: true  # Render generates a strong random secret
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: PRESENCE_TTL_SECONDS
+        value: 30
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: chat-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: chat-redis
+    plan: starter
+    region: oregon
+    ipAllowList: []  # empty = only accessible from other services in this Render project
